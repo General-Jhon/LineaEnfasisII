@@ -1,0 +1,23 @@
+# Docker
+.docker/
+docker-compose.override.yml
+
+# WordPress core (managed via Docker, not tracked in repo)
+wp-content/upgrade/
+wp-content/uploads/
+wp-content/cache/
+wp-content/debug.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
