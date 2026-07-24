@@ -6,27 +6,56 @@ services:
     ports:
       - "8080:80"
     environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wp_user
+      WORDPRESS_DB_PASSWORD: wp_password
+      WORDPRESS_DB_NAME: wp_database
+      WORDPRESS_DEBUG: "1"
     volumes:
+      - wp_data:/var/www/html
+      - ./php.ini:/usr/local/etc/php/conf.d/custom.ini
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       db:
         condition: service_healthy
     networks:
       - wp_network
 
+
   db:
     image: mariadb:11.4
     container_name: wordpress_db
     restart: unless-stopped
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     environment:
+      MARIADB_ROOT_PASSWORD: root_password
+      MARIADB_DATABASE: wp_database
+      MARIADB_USER: wp_user
+      MARIADB_PASSWORD: wp_password
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - wp_network
 
+
   phpmyadmin:
+    image: phpmyadmin:5.2
+    container_name: wordpress_pma
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      UPLOAD_LIMIT: 64M
+    networks:
+      - wp_network
 
 volumes:
   wp_data:

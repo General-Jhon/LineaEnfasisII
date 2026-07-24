@@ -28,5 +28,4 @@ RUN curl -O https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli
 
 RUN chown -R www-data:www-data /var/www/html
 
-COPY ./scripts /usr/local/bin
 RUN chmod +x /usr/local/bin/*.sh 2>/dev/null || true
